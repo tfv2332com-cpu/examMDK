@@ -1,0 +1,65 @@
+import getpass
+import re
+import math
+import string
+
+def evaluate(password):
+    score = 0
+    warnings = []
+
+    length = len(password)
+
+    if length >= 16:
+        score += 3
+    elif length >= 12:
+        score += 2
+    elif length >= 8:
+        score += 1
+    else:
+        warnings.append("Слишком короткий пароль.")
+
+    groups = [
+        any(c.islower() for c in password),
+        any(c.isupper() for c in password),
+        any(c.isdigit() for c in password),
+        any(c in string.punctuation for c in password)
+    ]
+
+    score += sum(groups)
+
+    if len(set(password)) <= 3:
+        warnings.append("Слишком мало уникальных символов.")
+
+    if re.search(r'(.)\1{2,}', password):
+        warnings.append("Есть длинные повторения символов.")
+
+    if re.search(r'1234|abcd|qwerty|password', password.lower()):
+        warnings.append("Обнаружена распространённая последовательность.")
+
+    if password.lower() in ("admin", "password", "letmein", "welcome"):
+        warnings.append("Пароль входит в список распространённых.")
+
+    if length < 12:
+        warnings.append("Рекомендуется увеличить длину.")
+
+    if score >= 7 and length >= 16 and not warnings:
+        rating = "Высокая предварительная оценка"
+    elif score >= 5 and length >= 12:
+        rating = "Средняя / хорошая оценка"
+    else:
+        rating = "Низкая оценка"
+
+    print("\n--- Результат ---")
+    print("Длина:", length)
+    print("Группы символов:", sum(groups), "/ 4")
+    print("Оценка:", rating)
+
+    if warnings:
+        print("\nЗамечания:")
+        for warning in warnings:
+            print("-", warning)
+    else:
+        print("Очевидных слабых шаблонов не обнаружено.")
+
+password = getpass.getpass("Введите пароль для локальной проверки: ")
+evaluate(password)
